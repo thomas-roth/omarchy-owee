@@ -89,7 +89,12 @@ Panel {
   readonly property color accentSoft: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.16)
   readonly property string temperatureMode: ["C","F","system"].indexOf(setting("temperatureMode", "")) >= 0 ? setting("temperatureMode", "") : result.unit === "F" ? "F" : "C"
   readonly property string formatMode: setting("formatMode", "english") === "system" ? "system" : "english"
-  readonly property var systemLocale: Qt.locale(Commons.I18n.formatLocale)
+  readonly property string systemLocaleName: {
+    var envLocale = String(Quickshell.env("LC_ALL") || Quickshell.env("LC_MEASUREMENT") || "").trim()
+    var normalized = envLocale.replace(/[@.].*$/, "")
+    return (normalized && normalized !== "C" && normalized !== "POSIX") ? normalized : Commons.I18n.formatLocale
+  }
+  readonly property var systemLocale: Qt.locale(systemLocaleName)
   WeatherFormats { id: weatherFormats; mode: root.formatMode }
   MotionCoordinator { id: openingMotion; active: root.opened; openingSerial: root.openingSerial }
   onSettingsChanged: Qt.callLater(syncBackendPreferences)

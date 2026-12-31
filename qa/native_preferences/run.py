@@ -47,7 +47,7 @@ def main():
         backend_path.write_text(backend.replace("if name=='weather':\n", failure, 1))
         panel_path = plugin / 'Panel.qml'
         panel = panel_path.read_text()
-        locale_seam = 'readonly property var systemLocale: Qt.locale(Commons.I18n.formatLocale)'
+        locale_seam = 'readonly property var systemLocale: Qt.locale(systemLocaleName)'
         if panel.count(locale_seam) != 1:
             raise SystemExit('QA_FAIL: native locale integration seam changed')
         panel_path.write_text(panel.replace(locale_seam, 'property var systemLocale: Qt.locale("en_US")', 1))
